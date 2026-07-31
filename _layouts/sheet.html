@@ -1,0 +1,45 @@
+---
+layout: default
+---
+{%- assign sheet_url = page.file | relative_url -%}
+<article class="doc sheet-landing">
+  <div class="wrap">
+    {%- include breadcrumb.html doc=page -%}
+    <header class="doc-head">
+      <span class="kind-badge">Sheet · {{ page.format | default: 'print-ready' }}</span>
+      <h1>{{ page.title }}</h1>
+      {%- if page.subtitle %}<p class="lede">{{ page.subtitle }}</p>{% endif -%}
+      {%- if page.description %}<p class="doc-desc">{{ page.description }}</p>{% endif -%}
+      {%- include doc-meta.html doc=page -%}
+      <p class="cta-row">
+        <a class="btn" href="{{ sheet_url }}">Open sheet →</a>
+        <a class="btn btn-ghost" href="{{ sheet_url }}" target="_blank" rel="noopener">Open in new tab</a>
+      </p>
+      {%- if page.print_note -%}<p class="note">🖨 {{ page.print_note }}</p>{%- endif -%}
+    </header>
+  </div>
+
+  <div class="wrap doc-grid">
+    <aside class="doc-aside">
+      {%- if page.sections -%}
+      <nav class="toc" aria-label="Sections on this sheet">
+        <p class="aside-title">On the sheet</p>
+        <ol>
+          {%- for s in page.sections -%}<li><span>{{ s }}</span></li>{%- endfor -%}
+        </ol>
+      </nav>
+      {%- endif -%}
+      <div class="aside-actions">
+        <a href="https://github.com/{{ site.repository }}/blob/{{ site.repository_branch }}{{ page.file }}">View source</a>
+      </div>
+    </aside>
+
+    <div class="doc-body prose" data-doc-body>
+      {{ content }}
+      <div class="sheet-preview">
+        <iframe src="{{ sheet_url }}" title="Preview of {{ page.title }}" loading="lazy"></iframe>
+        <a class="sheet-preview-open" href="{{ sheet_url }}">Open the full sheet</a>
+      </div>
+    </div>
+  </div>
+</article>

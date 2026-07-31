@@ -1,0 +1,136 @@
+# ---------------------------------------------------------------------------
+# Site
+# ---------------------------------------------------------------------------
+title: Systems Design Reference
+tagline: Dense, practitioner-grade notes on distributed systems and architecture
+description: >-
+  A working library of articles, books, references and print-ready sheets on
+  distributed systems, resilience and software architecture.
+
+url: "https://bhuvangu.github.io"
+baseurl: "/systems-design-reference"
+
+author:
+  name: Bhuvan G
+  url: "https://github.com/bhuvangu"
+
+repository: bhuvangu/systems-design-reference
+# Branch the "Edit this page" links point at.
+repository_branch: main
+lang: en
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+markdown: kramdown
+highlighter: rouge
+kramdown:
+  input: GFM
+  auto_ids: true
+  hard_wrap: false
+  syntax_highlighter: rouge
+
+sass:
+  style: compressed
+
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+  - jekyll-redirect-from
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - AUTHORING.md
+  - LICENSE
+  - bin/
+  - vendor/
+  - node_modules/
+  - "*.gem"
+
+# ---------------------------------------------------------------------------
+# Collections — one per content type.
+#
+# This is the whole organising principle of the repo: the directory a file
+# lives in decides how it is rendered, what URL it gets, and which index
+# pages it shows up on. Nothing is hand-linked. See AUTHORING.md.
+#
+#   _articles/    -> /articles/<slug>/
+#   _books/       -> /books/<book>/ and /books/<book>/<chapter>/
+#   _references/  -> /references/<slug>/
+#   _sheets/      -> /sheets/<slug>/   (landing page for a print-ready HTML sheet)
+# ---------------------------------------------------------------------------
+collections:
+  articles:
+    output: true
+    permalink: /articles/:name/
+  books:
+    output: true
+    permalink: /books/:path/
+  references:
+    output: true
+    permalink: /references/:name/
+  sheets:
+    output: true
+    permalink: /sheets/:name/
+
+# Least specific first; Jekyll lets the more specific scope win.
+defaults:
+  - scope: { path: "" }
+    values:
+      layout: page
+  - scope: { path: "", type: articles }
+    values:
+      layout: doc
+      kind: article
+  - scope: { path: "", type: references }
+    values:
+      layout: doc
+      kind: reference
+  - scope: { path: "", type: sheets }
+    values:
+      layout: sheet
+      kind: sheet
+  - scope: { path: "", type: books }
+    values:
+      layout: chapter
+      kind: chapter
+
+# ---------------------------------------------------------------------------
+# Shelves — the presentation metadata for each collection.
+#
+# Header nav, the home page and /library/ are all generated from this list,
+# so a new collection becomes browsable by adding it here plus above.
+# ---------------------------------------------------------------------------
+shelves:
+  - key: articles
+    kind: article
+    title: Articles
+    slug: articles
+    blurb: Standalone essays and field guides. Read start to finish in one sitting.
+    icon: "✎"
+  - key: books
+    kind: book
+    title: Books
+    slug: books
+    blurb: Multi-chapter works with an ordered reading path.
+    icon: "❏"
+  - key: references
+    kind: reference
+    title: References
+    slug: references
+    blurb: Lookup material — catalogues, cookbooks and maps you dip into.
+    icon: "☰"
+  - key: sheets
+    kind: sheet
+    title: Sheets
+    slug: sheets
+    blurb: Print-ready one-pagers. Designed for paper, not scrolling.
+    icon: "▤"
+
+feed:
+  collections:
+    articles:
+      path: /articles/feed.xml

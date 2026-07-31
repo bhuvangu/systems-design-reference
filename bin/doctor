@@ -1,0 +1,133 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+#
+# Check that every piece of content carries the front matter the site needs to
+# index and link it. Run it before committing; CI runs it on every push.
+#
+#   bin/doctor
+
+require "yaml"
+require "date"
+
+# Content is UTF-8; do not inherit a US-ASCII default from the environment.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
+ROOT = File.expand_path("..", __dir__)
+Dir.chdir(ROOT)
+
+ERRORS = []
+WARNS  = []
+
+def err(file, message)  = ERRORS << "#{file}: #{message}"
+def warn_(file, message) = WARNS << "#{file}: #{message}"
+
+def front_matter(path)
+  text = File.read(path, encoding: "UTF-8")
+  unless text.start_with?("---")
+    err(path, "missing YAML front matter")
+    return nil
+  end
+  raw = text.split(/^---\s*$/, 3)[1]
+  YAML.safe_load(raw, permitted_classes: [Date, Time], aliases: true) || {}
+rescue Psych::SyntaxError => e
+  err(path, "invalid YAML front matter — #{e.message}")
+  nil
+end
+
+def require_keys(path, data, keys)
+  keys.each do |k|
+    err(path, "missing required front matter `#{k}:`") if data[k].nil? || data[k].to_s.strip.empty?
+  end
+end
+
+# The layout renders `title:` as the page's <h1>. Repeating it as the first
+# body heading shows the title twice. (`#` used later as a part divider is
+# fine — only a leading duplicate is a problem.)
+def check_no_duplicate_title(path, data)
+  body = File.read(path, encoding: "UTF-8").split(/^---\s*$/, 3)[2].to_s
+  first = body.lines.find { |l| l.start_with?("#") }
+  return unless first&.match?(/\A#\s+\S/)
+
+  heading = first.sub(/\A#\s+/, "").strip
+  normalise = ->(s) { s.to_s.downcase.gsub(/[^a-z0-9]+/, "") }
+  return unless normalise.call(heading) == normalise.call(data["title"])
+
+  warn_(path, "body repeats `title:` as an `# h1` — the layout already renders it")
+end
+
+# --- articles & references -------------------------------------------------
+
+%w[_articles _references].each do |dir|
+  Dir["#{dir}/*.md"].sort.each do |path|
+    data = front_matter(path) or next
+    require_keys(path, data, %w[title description date])
+    warn_(path, "no `tags:` — it will not appear on /topics/") unless data["tags"]
+    check_no_duplicate_title(path, data)
+  end
+end
+
+# --- sheets ----------------------------------------------------------------
+
+Dir["_sheets/*.md"].sort.each do |path|
+  data = front_matter(path) or next
+  require_keys(path, data, %w[title description date file])
+  next unless data["file"]
+
+  target = data["file"].sub(%r{\A/}, "")
+  err(path, "`file: #{data['file']}` does not exist (expected #{target})") unless File.exist?(target)
+end
+
+Dir["sheets/*.html"].sort.each do |html|
+  referenced = Dir["_sheets/*.md"].any? do |md|
+    (front_matter(md) || {})["file"].to_s.sub(%r{\A/}, "") == html
+  end
+  warn_(html, "no _sheets/*.md landing page points at this file — it is unreachable from the site") unless referenced
+end
+
+# --- books -----------------------------------------------------------------
+
+books = {}
+
+Dir["_books/*.md"].sort.each do |path|
+  slug = File.basename(path, ".md")
+  data = front_matter(path) or next
+  require_keys(path, data, %w[title description date book])
+  err(path, "`layout: book` is required on a book landing page") unless data["layout"] == "book"
+  err(path, "`kind: book` is required on a book landing page")   unless data["kind"] == "book"
+  if data["book"] && data["book"] != slug
+    err(path, "`book: #{data['book']}` must match the filename slug `#{slug}`")
+  end
+  books[slug] = { landing: path, chapters: [] }
+end
+
+Dir["_books/*/*.md"].sort.each do |path|
+  slug = path.split("/")[1]
+  data = front_matter(path) or next
+  require_keys(path, data, %w[title book order])
+  unless books.key?(slug)
+    err(path, "no landing page _books/#{slug}.md for this chapter's folder")
+    next
+  end
+  err(path, "`book: #{data['book']}` must be `#{slug}` to match its folder") if data["book"] != slug
+  check_no_duplicate_title(path, data)
+  books[slug][:chapters] << [data["order"], path]
+end
+
+books.each do |slug, info|
+  orders = info[:chapters].map(&:first)
+  dupes  = orders.tally.select { |_, n| n > 1 }.keys
+  dupes.each do |o|
+    err(info[:landing], "duplicate `order: #{o}` among chapters of `#{slug}`")
+  end
+  warn_(info[:landing], "book `#{slug}` has no chapters yet") if info[:chapters].empty?
+end
+
+# --- report ----------------------------------------------------------------
+
+WARNS.each  { |w| puts "warn   #{w}" }
+ERRORS.each { |e| puts "ERROR  #{e}" }
+
+total = Dir["_articles/*.md", "_references/*.md", "_sheets/*.md", "_books/**/*.md"].size
+puts "\n#{total} documents checked · #{ERRORS.size} errors · #{WARNS.size} warnings"
+exit(ERRORS.empty? ? 0 : 1)

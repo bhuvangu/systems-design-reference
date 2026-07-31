@@ -1,0 +1,7 @@
+Books live here. A book is a landing page plus a folder of chapters:
+
+  _books/the-rdd-book.md      <- landing page (layout: book, kind: book)
+  _books/the-rdd-book/*.md    <- chapters (book: the-rdd-book, order: N)
+
+Create one with:  bin/new book "The RDD Book"
+See AUTHORING.md.

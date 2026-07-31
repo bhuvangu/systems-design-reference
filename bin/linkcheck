@@ -1,0 +1,64 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+#
+# Walk the built site and check that every internal link resolves to a file
+# that actually exists. Catches the classic Jekyll mistakes: a hand-written
+# link that skips `relative_url`, a renamed page, a sheet that moved.
+#
+#   bundle exec jekyll build && bin/linkcheck
+
+require "cgi"
+
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
+ROOT = File.expand_path("..", __dir__)
+SITE = File.join(ROOT, "_site")
+
+abort "no _site/ — run `bundle exec jekyll build` first" unless Dir.exist?(SITE)
+
+# The site is built with a baseurl, so in-page links look like
+# "/systems-design-reference/articles/...". Recover that prefix from the
+# stylesheet link on the home page rather than re-parsing _config.yml, so this
+# works for whatever --baseurl CI passed in.
+home = File.read(File.join(SITE, "index.html"))
+BASEURL = home[%r{href="([^"]*)/assets/css/style\.css}, 1].to_s
+
+EXTERNAL = %r{\A(?:[a-z][a-z0-9+.-]*:|//|#)}i
+
+problems = []
+checked  = 0
+
+Dir.glob(File.join(SITE, "**", "*.html")).sort.each do |file|
+  page = file.sub("#{SITE}/", "")
+  html = File.read(file)
+
+  html.scan(/(?:href|src)\s*=\s*"([^"]*)"/).flatten.each do |raw|
+    link = CGI.unescapeHTML(raw).strip
+    next if link.empty? || link.match?(EXTERNAL)
+
+    path = link.split("#").first.to_s.split("?").first.to_s
+    next if path.empty?
+
+    if path.start_with?("/")
+      unless BASEURL.empty? || path.start_with?("#{BASEURL}/") || path == BASEURL
+        problems << "#{page} -> #{link} (missing baseurl #{BASEURL.inspect}; use `| relative_url`)"
+        next
+      end
+      rel = path.sub(/\A#{Regexp.escape(BASEURL)}/, "")
+      target = File.join(SITE, rel)
+    else
+      target = File.expand_path(path, File.dirname(file))
+    end
+
+    checked += 1
+    ok = File.file?(target) ||
+         File.file?(File.join(target, "index.html")) ||
+         (File.directory?(target) && File.file?(File.join(target, "index.html")))
+    problems << "#{page} -> #{link}" unless ok
+  end
+end
+
+problems.uniq.each { |p| puts "BROKEN  #{p}" }
+puts "\n#{checked} internal links checked · #{problems.uniq.size} broken"
+exit(problems.empty? ? 0 : 1)

@@ -1,0 +1,10 @@
+{%- assign c = include.chapter -%}
+<li class="chapter-row">
+  <a href="{{ c.url | relative_url }}">
+    <span class="chapter-num">{{ c.order }}</span>
+    <span class="chapter-text">
+      <span class="chapter-title">{{ c.title }}{% if c.draft %} <span class="pill pill-draft">draft</span>{% endif %}</span>
+      {%- if c.summary %}<span class="chapter-summary">{{ c.summary }}</span>{% endif -%}
+    </span>
+  </a>
+</li>

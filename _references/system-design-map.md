@@ -1,7 +1,15 @@
-# Designing Large-Scale Distributed Systems
-## A Practitioner's Complete Reference
-### — Table of Contents —
-
+---
+title: Designing Large-Scale Distributed Systems
+subtitle: The full map — 54 chapters, twelve parts, first principles through specialised patterns
+description: >-
+  A hierarchical map of the whole system-design landscape: first principles,
+  networking, data management, compute, resource fairness, resilience,
+  architecture at scale, identity, observability, specialised systems, data
+  pipelines, and a quick-reference pattern catalogue.
+date: 2026-05-30
+tags: [system-design, curriculum, distributed-systems, patterns]
+redirect_from:
+  - /docs/system-design-toc.html
 ---
 
 # PART I — FIRST PRINCIPLES & FOUNDATIONAL THINKING

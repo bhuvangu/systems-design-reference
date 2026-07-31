@@ -1,0 +1,194 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+#
+# Scaffold a new piece of content with correct front matter in the right place.
+#
+#   bin/new article   "Why Retries Make Outages Worse"
+#   bin/new reference "Consistency Models Catalogue"
+#   bin/new sheet     "Caching Cheatsheet"
+#   bin/new book      "The RDD Book"
+#   bin/new chapter   the-rdd-book "What an RDD Actually Is"
+#
+# Everything the site needs to index, list and link the new page comes from the
+# front matter this writes. Nothing has to be hand-linked anywhere.
+
+# Content is UTF-8; do not inherit a US-ASCII default from the environment.
+Encoding.default_external = Encoding::UTF_8
+Encoding.default_internal = Encoding::UTF_8
+
+require "date"
+require "fileutils"
+
+ROOT = File.expand_path("..", __dir__)
+
+def slugify(text)
+  text.downcase
+      .gsub(/['’]/, "")
+      .gsub(/[^a-z0-9]+/, "-")
+      .gsub(/\A-+|-+\z/, "")
+end
+
+def yaml_quote(text)
+  %("#{text.gsub('\\', '\\\\\\\\').gsub('"', '\"')}")
+end
+
+def write!(path, body)
+  abort "refusing to overwrite #{rel(path)}" if File.exist?(path)
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, body)
+  puts "created  #{rel(path)}"
+end
+
+def rel(path)
+  path.sub("#{ROOT}/", "")
+end
+
+def usage!(message = nil)
+  warn "error: #{message}\n\n" if message
+  warn <<~TEXT
+    usage:
+      bin/new article   "Title"
+      bin/new reference "Title"
+      bin/new sheet     "Title"
+      bin/new book      "Title"
+      bin/new chapter   <book-slug> "Title"
+  TEXT
+  exit 1
+end
+
+TYPE  = ARGV[0]
+TODAY = Date.today.to_s
+
+case TYPE
+when "article", "reference"
+  title = ARGV[1] or usage!("a title is required")
+  slug  = slugify(title)
+  dir   = TYPE == "article" ? "_articles" : "_references"
+  write!(File.join(ROOT, dir, "#{slug}.md"), <<~MD)
+    ---
+    title: #{yaml_quote(title)}
+    subtitle: One line on the angle this takes.
+    description: >-
+      Two or three lines. This is what shows on the shelf, in the library and in
+      link previews, so write it for someone deciding whether to click.
+    date: #{TODAY}
+    tags: [tag-one, tag-two]
+    draft: true
+    ---
+
+    Opening paragraph. Do not repeat the title as an `# H1` — the layout renders
+    the title from the front matter above. Start at `##`.
+
+    ## First section
+  MD
+
+when "sheet"
+  title = ARGV[1] or usage!("a title is required")
+  slug  = slugify(title)
+  html  = File.join(ROOT, "sheets", "#{slug}.html")
+  write!(File.join(ROOT, "_sheets", "#{slug}.md"), <<~MD)
+    ---
+    title: #{yaml_quote(title)}
+    subtitle: One line on what the sheet is for.
+    description: >-
+      What is on the sheet and who it is for.
+    date: #{TODAY}
+    file: /sheets/#{slug}.html
+    format: A4 portrait, one page
+    print_note: Print at 100% scale with background graphics enabled.
+    tags: [print, reference]
+    sections:
+      - First block on the sheet
+      - Second block
+    draft: true
+    ---
+
+    A paragraph of context. The sheet itself lives in `sheets/#{slug}.html` and is
+    served untouched — style it however you like, the site does not wrap it.
+  MD
+  write!(html, <<~HTML)
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>#{title}</title>
+      <style>
+        @page { size: A4 portrait; margin: 0; }
+        @media print { body { background: #fff; padding: 0; } .page { box-shadow: none; margin: 0; } }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #999; display: flex; justify-content: center; padding: 32px;
+               font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .page { width: 210mm; min-height: 297mm; background: #fff; color: #111;
+                padding: 10mm 12mm; box-shadow: 0 4px 32px rgba(0,0,0,.35); }
+        h1 { font-size: 22pt; margin-bottom: 4mm; }
+      </style>
+    </head>
+    <body>
+      <div class="page">
+        <h1>#{title}</h1>
+        <!-- sheet content -->
+      </div>
+    </body>
+    </html>
+  HTML
+
+when "book"
+  title = ARGV[1] or usage!("a title is required")
+  slug  = slugify(title)
+  write!(File.join(ROOT, "_books", "#{slug}.md"), <<~MD)
+    ---
+    layout: book
+    kind: book
+    book: #{slug}
+    title: #{yaml_quote(title)}
+    subtitle: One line on what the book teaches and to whom.
+    description: >-
+      A short paragraph for the shelf and for link previews.
+    date: #{TODAY}
+    tags: [tag-one, tag-two]
+    status: in progress
+    draft: true
+    ---
+
+    Optional preface. This renders above the table of contents on the book's
+    landing page.
+  MD
+  FileUtils.mkdir_p(File.join(ROOT, "_books", slug))
+  puts "created  _books/#{slug}/  (chapters go here)"
+  puts
+  puts %(next:  bin/new chapter #{slug} "Chapter one title")
+
+when "chapter"
+  book  = ARGV[1] or usage!("a book slug is required")
+  title = ARGV[2] or usage!("a chapter title is required")
+  landing = File.join(ROOT, "_books", "#{book}.md")
+  unless File.exist?(landing)
+    usage!(%(no book "#{book}" — create it first with: bin/new book "Title"))
+  end
+
+  dir = File.join(ROOT, "_books", book)
+  FileUtils.mkdir_p(dir)
+  existing = Dir[File.join(dir, "*.md")].map do |f|
+    (File.read(f, encoding: "UTF-8")[/^order:\s*(\d+)/, 1] || 0).to_i
+  end
+  order = (existing.max || 0) + 1
+
+  write!(File.join(dir, "#{slugify(title)}.md"), <<~MD)
+    ---
+    book: #{book}
+    order: #{order}
+    title: #{yaml_quote(title)}
+    summary: One line shown in the book's table of contents.
+    # part: Part I — Foundations   # optional: groups chapters on the landing page
+    ---
+
+    Chapter opening. Start headings at `##`; the chapter title comes from the
+    front matter above.
+
+    ## First section
+  MD
+
+else
+  usage!(TYPE ? %(unknown type "#{TYPE}") : nil)
+end

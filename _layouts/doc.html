@@ -1,0 +1,47 @@
+---
+layout: default
+---
+<article class="doc">
+  <div class="wrap">
+    {%- include breadcrumb.html doc=page -%}
+    <header class="doc-head">
+      <span class="kind-badge">{{ site.data.kinds[page.kind].label }}</span>
+      <h1>{{ page.title }}</h1>
+      {%- if page.subtitle %}<p class="lede">{{ page.subtitle }}</p>{% endif -%}
+      {%- if page.description %}<p class="doc-desc">{{ page.description }}</p>{% endif -%}
+      {%- include doc-meta.html doc=page -%}
+    </header>
+  </div>
+
+  <div class="wrap doc-grid">
+    <aside class="doc-aside">
+      <nav class="toc" data-toc aria-label="On this page">
+        <p class="aside-title">On this page</p>
+        <ol data-toc-list></ol>
+      </nav>
+      <div class="aside-actions">
+        <a href="https://github.com/{{ site.repository }}/edit/{{ site.repository_branch }}/{{ page.path }}">Edit this page</a>
+        <button type="button" data-print>Print / PDF</button>
+      </div>
+    </aside>
+
+    <div class="doc-body prose" data-doc-body>
+      {{ content }}
+    </div>
+  </div>
+
+  {%- assign siblings = site[page.collection] | sort: 'title' -%}
+  {%- assign shelf = site.shelves | where: 'key', page.collection | first -%}
+  {%- if siblings.size > 1 -%}
+  <div class="wrap doc-more">
+    <h2 class="section-title">More {{ shelf.title | default: page.collection | downcase }}</h2>
+    <div class="cards">
+      {%- for d in siblings -%}
+        {%- if d.url != page.url and d.draft != true -%}
+          {%- include card.html doc=d -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+  {%- endif -%}
+</article>

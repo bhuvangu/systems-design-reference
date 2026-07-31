@@ -1,0 +1,26 @@
+{%- assign d = include.doc -%}
+{%- assign meta = site.data.kinds[d.kind] -%}
+{%- capture haystack -%}
+{{ d.title }} {{ d.subtitle }} {{ d.description }} {{ d.tags | join: ' ' }} {{ meta.label }}
+{%- endcapture -%}
+<a class="card" href="{{ d.url | relative_url }}"
+   data-kind="{{ d.kind }}"
+   data-tags="{{ d.tags | join: '|' }}"
+   data-search="{{ haystack | strip_newlines | downcase | escape }}">
+  <span class="card-kind">{{ meta.label | default: d.kind }}</span>
+  <h3 class="card-title">{{ d.title }}{% if d.draft %} <span class="pill pill-draft">draft</span>{% endif %}</h3>
+  {%- if d.subtitle %}<p class="card-sub">{{ d.subtitle }}</p>{% endif -%}
+  {%- if d.description %}<p class="card-desc">{{ d.description | strip_html | truncate: 185 }}</p>{% endif -%}
+  <span class="card-foot">
+    {%- if d.kind == 'book' -%}
+      {%- assign chs = site.books | where: 'book', d.book | where: 'kind', 'chapter' -%}
+      <span>{{ chs | size }} chapters</span>
+    {%- elsif d.kind == 'sheet' -%}
+      <span>{{ d.format | default: 'print sheet' }}</span>
+    {%- else -%}
+      {%- assign words = d.content | number_of_words -%}
+      <span>{{ words | divided_by: 230 | plus: 1 }} min read</span>
+    {%- endif -%}
+    {%- if d.tags %}{% for t in d.tags limit: 3 %}<span class="tag">{{ t }}</span>{% endfor %}{% endif -%}
+  </span>
+</a>

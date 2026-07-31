@@ -1,0 +1,18 @@
+<header class="site-head">
+  <div class="wrap site-head-inner">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <span class="brand-mark">◈</span>
+      <span class="brand-text">{{ site.title }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      {%- for shelf in site.shelves -%}
+        {%- assign docs = site[shelf.key] -%}
+        {%- assign shelf_url = '/' | append: shelf.slug | append: '/' -%}
+        <a href="{{ shelf_url | relative_url }}"
+           {% if page.url contains shelf_url %}aria-current="page"{% endif %}>{{ shelf.title }}</a>
+      {%- endfor -%}
+      <a href="{{ '/library/' | relative_url }}"
+         {% if page.url == '/library/' %}aria-current="page"{% endif %}>Library</a>
+    </nav>
+  </div>
+</header>

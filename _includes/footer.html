@@ -1,0 +1,15 @@
+<footer class="site-foot">
+  <div class="wrap site-foot-inner">
+    <div>
+      <strong>{{ site.title }}</strong>
+      <p class="muted">{{ site.tagline }}</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="{{ '/library/' | relative_url }}">Library</a>
+      <a href="{{ '/topics/' | relative_url }}">Topics</a>
+      <a href="{{ '/articles/feed.xml' | relative_url }}">RSS</a>
+      <a href="https://github.com/{{ site.repository }}">Source</a>
+      <a href="https://github.com/{{ site.repository }}/blob/{{ site.repository_branch }}/AUTHORING.md">How this is organised</a>
+    </nav>
+  </div>
+</footer>

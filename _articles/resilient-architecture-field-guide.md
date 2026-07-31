@@ -1,4 +1,18 @@
-# Resilient Architecture: A Principal Engineer's Field Guide
+---
+title: "Resilient Architecture: A Principal Engineer's Field Guide"
+subtitle: What resilience actually means, the ten adversary classes, and how much to invest in defending against each.
+description: >-
+  Resilience is not "the system stays up". It is maintaining acceptable service
+  under adversity and returning to a known good state in bounded time. This guide
+  names ten adversary classes, gives a tier model for how much to invest, and sets
+  out the simulate-instrument-measure-fix loop that turns intent into evidence.
+date: 2026-06-10
+tags: [resilience, distributed-systems, reliability, sre, architecture]
+status: living document
+companion: /sheets/resilient-architecture-cheatsheet/
+redirect_from:
+  - /docs/resilient-architecture/Resilient-Architecture-Engineer-Field-Guide.html
+---
 
 ## Part 1 — What Does "Resilient" Actually Mean?
 

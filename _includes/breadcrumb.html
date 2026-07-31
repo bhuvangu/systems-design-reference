@@ -1,0 +1,9 @@
+{%- assign meta = site.data.kinds[include.doc.kind] -%}
+{%- assign shelf_key = meta.shelf -%}
+{%- assign shelf = site.shelves | where: 'key', shelf_key | first -%}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="{{ '/' | relative_url }}">Home</a>
+  {%- if shelf %}<a href="{{ '/' | append: shelf.slug | append: '/' | relative_url }}">{{ shelf.title }}</a>{% endif -%}
+  {%- if include.book %}<a href="{{ include.book.url | relative_url }}">{{ include.book.title }}</a>{% endif -%}
+  <span aria-current="page">{{ include.doc.title }}</span>
+</nav>

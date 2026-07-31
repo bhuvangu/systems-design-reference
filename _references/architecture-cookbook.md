@@ -1,9 +1,16 @@
-# The Architecture Cookbook
-## Battle-Tested Patterns, Their Variants, and the Tradeoffs That Decide Which One You Pick
-
-*A recipe-style reference. Each pattern states the problem it solves, how it works, the leading approaches with pros and cons, and how to choose.*
-
 ---
+title: The Architecture Cookbook
+subtitle: Battle-tested patterns, their variants, and the tradeoffs that decide which one you pick
+description: >-
+  A recipe-style reference covering 25 patterns across the data layer, application
+  workflows, and resilience. Each entry states the problem it solves, how it works,
+  the leading approaches with pros and cons, and how to choose between them.
+date: 2026-05-30
+tags: [patterns, data, resilience, architecture, distributed-systems]
+redirect_from:
+  - /docs/architecture-cookbook.html
+---
+
 
 ## Table of Contents
 

@@ -1,0 +1,56 @@
+---
+layout: default
+---
+{%- assign chapters = site.books | where: 'book', page.book | where: 'kind', 'chapter' | sort: 'order' -%}
+{%- assign parts = chapters | map: 'part' | compact | uniq -%}
+
+<article class="doc book-landing">
+  <div class="wrap">
+    {%- include breadcrumb.html doc=page -%}
+    <header class="doc-head">
+      <span class="kind-badge">Book</span>
+      <h1>{{ page.title }}</h1>
+      {%- if page.subtitle %}<p class="lede">{{ page.subtitle }}</p>{% endif -%}
+      {%- if page.description %}<p class="doc-desc">{{ page.description }}</p>{% endif -%}
+      {%- include doc-meta.html doc=page -%}
+      {%- if chapters.size > 0 -%}
+        <p class="cta-row">
+          <a class="btn" href="{{ chapters.first.url | relative_url }}">Start reading →</a>
+          <span class="muted">{{ chapters.size }} chapters</span>
+        </p>
+      {%- endif -%}
+    </header>
+  </div>
+
+  {%- if content != '' -%}
+  <div class="wrap">
+    <div class="prose book-blurb">{{ content }}</div>
+  </div>
+  {%- endif -%}
+
+  <div class="wrap">
+    <h2 class="section-title">Contents</h2>
+    {%- if chapters.size == 0 -%}
+      <p class="empty">No chapters yet. Add one with <code>bin/new chapter {{ page.book }} "Chapter title"</code>.</p>
+    {%- elsif parts.size > 0 -%}
+      {%- for part in parts -%}
+        <h3 class="part-title">{{ part }}</h3>
+        <ol class="chapter-list">
+          {%- for c in chapters -%}
+            {%- if c.part == part -%}{%- include chapter-row.html chapter=c -%}{%- endif -%}
+          {%- endfor -%}
+        </ol>
+      {%- endfor -%}
+      {%- assign unparted = chapters | where_exp: "c", "c.part == nil" -%}
+      {%- if unparted.size > 0 -%}
+        <ol class="chapter-list">
+          {%- for c in unparted -%}{%- include chapter-row.html chapter=c -%}{%- endfor -%}
+        </ol>
+      {%- endif -%}
+    {%- else -%}
+      <ol class="chapter-list">
+        {%- for c in chapters -%}{%- include chapter-row.html chapter=c -%}{%- endfor -%}
+      </ol>
+    {%- endif -%}
+  </div>
+</article>

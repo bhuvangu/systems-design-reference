@@ -1,0 +1,70 @@
+---
+layout: default
+---
+{%- assign chapters = site.books | where: 'book', page.book | where: 'kind', 'chapter' | sort: 'order' -%}
+{%- assign bookpage = site.books | where: 'book', page.book | where: 'kind', 'book' | first -%}
+{%- assign idx = 0 -%}
+{%- for c in chapters -%}{%- if c.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- assign previdx = idx | minus: 1 -%}
+{%- assign nextidx = idx | plus: 1 -%}
+{%- assign prevc = nil -%}{%- assign nextc = nil -%}
+{%- if previdx >= 0 -%}{%- assign prevc = chapters[previdx] -%}{%- endif -%}
+{%- if nextidx < chapters.size -%}{%- assign nextc = chapters[nextidx] -%}{%- endif -%}
+
+<article class="doc chapter">
+  <div class="wrap">
+    {%- include breadcrumb.html doc=page book=bookpage -%}
+    <header class="doc-head">
+      <span class="kind-badge">{% if page.part %}{{ page.part }} · {% endif %}Chapter {{ page.order }}</span>
+      <h1>{{ page.title }}</h1>
+      {%- if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif -%}
+      {%- include doc-meta.html doc=page -%}
+    </header>
+  </div>
+
+  <div class="wrap doc-grid">
+    <aside class="doc-aside">
+      {%- if bookpage -%}
+      <nav class="book-nav" aria-label="Chapters">
+        <p class="aside-title"><a href="{{ bookpage.url | relative_url }}">{{ bookpage.title }}</a></p>
+        <ol>
+          {%- for c in chapters -%}
+            <li{% if c.url == page.url %} class="is-current"{% endif %}>
+              <a href="{{ c.url | relative_url }}"><span class="n">{{ c.order }}</span>{{ c.title }}</a>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </nav>
+      {%- endif -%}
+      <nav class="toc" data-toc aria-label="On this page">
+        <p class="aside-title">On this page</p>
+        <ol data-toc-list></ol>
+      </nav>
+      <div class="aside-actions">
+        <a href="https://github.com/{{ site.repository }}/edit/{{ site.repository_branch }}/{{ page.path }}">Edit this page</a>
+        <button type="button" data-print>Print / PDF</button>
+      </div>
+    </aside>
+
+    <div class="doc-body prose" data-doc-body>
+      {{ content }}
+    </div>
+  </div>
+
+  <div class="wrap">
+    <nav class="pager" aria-label="Chapter navigation">
+      {%- if prevc -%}
+        <a class="pager-prev" href="{{ prevc.url | relative_url }}">
+          <span class="pager-label">← Previous</span>
+          <span class="pager-title">{{ prevc.title }}</span>
+        </a>
+      {%- else -%}<span></span>{%- endif -%}
+      {%- if nextc -%}
+        <a class="pager-next" href="{{ nextc.url | relative_url }}">
+          <span class="pager-label">Next →</span>
+          <span class="pager-title">{{ nextc.title }}</span>
+        </a>
+      {%- else -%}<span></span>{%- endif -%}
+    </nav>
+  </div>
+</article>

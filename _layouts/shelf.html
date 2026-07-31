@@ -1,0 +1,44 @@
+---
+layout: default
+---
+{%- assign shelf = site.shelves | where: 'key', page.shelf | first -%}
+{%- assign all = site[page.shelf] -%}
+
+{%- comment -%} Books shelf lists book landing pages only, not every chapter. {%- endcomment -%}
+{%- if page.shelf == 'books' -%}
+  {%- assign items = all | where: 'kind', 'book' -%}
+{%- else -%}
+  {%- assign items = all -%}
+{%- endif -%}
+
+{%- assign sort_key = page.sort_by | default: 'title' -%}
+{%- assign items = items | sort: sort_key -%}
+{%- if page.sort_reverse -%}{%- assign items = items | reverse -%}{%- endif -%}
+
+<div class="wrap page">
+  <header class="page-head">
+    <span class="shelf-icon" aria-hidden="true">{{ shelf.icon }}</span>
+    <h1>{{ shelf.title }}</h1>
+    <p class="lede">{{ shelf.blurb }}</p>
+  </header>
+
+  {%- if content != '' -%}<div class="prose shelf-intro">{{ content }}</div>{%- endif -%}
+
+  {%- assign visible = 0 -%}
+  <div class="cards">
+    {%- for d in items -%}
+      {%- unless d.draft -%}
+        {%- assign visible = visible | plus: 1 -%}
+        {%- include card.html doc=d -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  </div>
+
+  {%- if visible == 0 -%}
+    <p class="empty">
+      Nothing published on this shelf yet.
+      Add one with <code>bin/new {{ page.new_command | default: shelf.key }} "Title"</code>
+      — see <a href="https://github.com/{{ site.repository }}/blob/{{ site.repository_branch }}/AUTHORING.md">AUTHORING.md</a>.
+    </p>
+  {%- endif -%}
+</div>

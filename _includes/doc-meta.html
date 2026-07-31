@@ -1,0 +1,21 @@
+{%- assign d = include.doc -%}
+<p class="doc-meta">
+  {%- if d.date -%}
+    <time datetime="{{ d.date | date_to_xmlschema }}">{{ d.date | date: "%-d %b %Y" }}</time>
+  {%- endif -%}
+  {%- if d.updated -%}
+    <span>updated {{ d.updated | date: "%-d %b %Y" }}</span>
+  {%- endif -%}
+  {%- unless d.kind == 'sheet' or d.kind == 'book' -%}
+    {%- assign words = d.content | number_of_words -%}
+    <span>{{ words | divided_by: 230 | plus: 1 }} min read</span>
+  {%- endunless -%}
+  {%- if d.status -%}<span>{{ d.status }}</span>{%- endif -%}
+</p>
+{%- if d.tags -%}
+<p class="doc-tags">
+  {%- for t in d.tags -%}
+    <a class="tag" href="{{ '/topics/' | relative_url }}#{{ t | slugify }}">{{ t }}</a>
+  {%- endfor -%}
+</p>
+{%- endif -%}

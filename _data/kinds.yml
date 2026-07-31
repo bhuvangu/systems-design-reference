@@ -1,0 +1,17 @@
+# Presentation labels for each `kind:` value. Keep in sync with the
+# collections declared in _config.yml.
+article:
+  label: Article
+  shelf: articles
+book:
+  label: Book
+  shelf: books
+chapter:
+  label: Chapter
+  shelf: books
+reference:
+  label: Reference
+  shelf: references
+sheet:
+  label: Sheet
+  shelf: sheets

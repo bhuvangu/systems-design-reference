@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{%- assign books_only = site.books | where: 'kind', 'book' -%}
+{%- assign everything = site.articles | concat: site.references | concat: site.sheets | concat: books_only -%}
+{%- assign published = everything | where_exp: "d", "d.draft != true" -%}
+{%- assign recent = published | sort: 'date' | reverse -%}
+
+<section class="hero">
+  <div class="wrap">
+    <h1>{{ site.title }}</h1>
+    <p class="lede">{{ site.tagline }}</p>
+    <p class="hero-desc">{{ site.description }}</p>
+    <p class="cta-row">
+      <a class="btn" href="{{ '/library/' | relative_url }}">Browse the library →</a>
+      <a class="btn btn-ghost" href="{{ '/topics/' | relative_url }}">By topic</a>
+    </p>
+  </div>
+</section>
+
+<section class="shelves">
+  <div class="wrap">
+    <h2 class="section-title">Shelves</h2>
+    <div class="shelf-grid">
+      {%- for shelf in site.shelves -%}
+        {%- assign docs = site[shelf.key] -%}
+        {%- if shelf.key == 'books' -%}
+          {%- assign docs = docs | where: 'kind', 'book' -%}
+        {%- endif -%}
+        {%- assign live = docs | where_exp: "d", "d.draft != true" -%}
+        <a class="shelf-card" href="{{ '/' | append: shelf.slug | append: '/' | relative_url }}">
+          <span class="shelf-icon" aria-hidden="true">{{ shelf.icon }}</span>
+          <h3>{{ shelf.title }}</h3>
+          <p>{{ shelf.blurb }}</p>
+          <span class="shelf-count">{{ live | size }} item{% if live.size != 1 %}s{% endif %}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="recent">
+  <div class="wrap">
+    <h2 class="section-title">Recently added</h2>
+    <div class="cards">
+      {%- for d in recent limit: 6 -%}
+        {%- include card.html doc=d -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- if content != '' -%}
+<section class="wrap prose home-note">{{ content }}</section>
+{%- endif -%}
